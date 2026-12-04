@@ -64,6 +64,8 @@ static int configure_effect(uint32_t mode,
 
 static int process_sample(const char *label, int16_t input, int16_t expected) {
   int32_t output;
+  uint32_t ip_info;
+  uint32_t latency_cycles;
 
   if (wait_status(AUDIO_STATUS_READY, AUDIO_STATUS_READY) != 0) {
     neorv32_uart0_printf("%s : FAIL (timeout esperando INPUT_READY)\n", label);
@@ -80,11 +82,14 @@ static int process_sample(const char *label, int16_t input, int16_t expected) {
 
   output = (int32_t)AUDIO_READ32(AUDIO_OUT_OFFSET);
   io_fence();
+  ip_info = AUDIO_READ32(AUDIO_IP_INFO_OFFSET);
+  latency_cycles = ip_info & AUDIO_LATENCY_MASK;
 
-  neorv32_uart0_printf("%s | IN=%i OUT=%i EXPECTED=%i : ",
-                       label, (int32_t)input, output, (int32_t)expected);
+  neorv32_uart0_printf("%s | IN=%i OUT=%i EXPECTED=%i LATENCY=%u : ",
+                       label, (int32_t)input, output, (int32_t)expected,
+                       latency_cycles);
 
-  if (output != (int32_t)expected) {
+  if ((output != (int32_t)expected) || (latency_cycles == 0u)) {
     neorv32_uart0_puts("FAIL\n");
     return 1;
   }
@@ -112,14 +117,15 @@ static int check_configuration(const char *label,
 /* ========================================================================== */
 int main(void) {
   uint32_t clock_hz;
-  uint32_t version;
+  uint32_t ip_info;
+  uint32_t ip_revision;
   uint32_t status;
   int failures = 0;
 
   neorv32_rte_setup();
   neorv32_uart0_setup(UART_BAUD_RATE, 0);
 
-  neorv32_uart0_puts("\n[AUDIO FX AXI] BUILD R2 2026-11-02\n");
+  neorv32_uart0_puts("\n[AUDIO FX AXI] BUILD R2 V2 2026-12-01\n");
   neorv32_uart0_puts("UART baseline preserved at 19200 baud.\n");
   neorv32_uart0_printf("Peripheral base: 0x%x\n", AUDIO_BASE_ADDR);
 
@@ -132,10 +138,11 @@ int main(void) {
     failures++;
   }
 
-  version = AUDIO_READ32(AUDIO_VERSION_OFFSET);
-  neorv32_uart0_printf("IP_VERSION=0x%x EXPECTED=0x%x : ",
-                       version, AUDIO_EXPECTED_VERSION);
-  if (version == AUDIO_EXPECTED_VERSION) {
+  ip_info = AUDIO_READ32(AUDIO_IP_INFO_OFFSET);
+  ip_revision = (ip_info & AUDIO_IP_REVISION_MASK) >> AUDIO_IP_REVISION_SHIFT;
+  neorv32_uart0_printf("IP_INFO=0x%x REVISION=0x%x EXPECTED=0x%x : ",
+                       ip_info, ip_revision, AUDIO_EXPECTED_REVISION);
+  if (ip_revision == AUDIO_EXPECTED_REVISION) {
     neorv32_uart0_puts("PASS\n");
   } else {
     neorv32_uart0_puts("FAIL\n");

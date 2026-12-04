@@ -23,7 +23,8 @@ module audio_fx_peripheral #(
     output logic                         status_busy,
     output logic                         status_output_valid,
     output logic                         status_rejected_write,
-    output logic signed [15:0]           audio_out_data
+    output logic signed [15:0]           audio_out_data,
+    output logic [15:0]                  latency_cycles
 );
 
     typedef enum logic [1:0] {
@@ -56,6 +57,8 @@ module audio_fx_peripheral #(
 
     logic accept_audio_write;
     logic reject_audio_write;
+    logic latency_active;
+    logic [15:0] latency_counter;
 
     always_comb begin
         status_input_ready  = rst_n && (state == ST_IDLE);
@@ -79,12 +82,31 @@ module audio_fx_peripheral #(
             pending_volume        <= 9'd256;
             audio_out_data        <= '0;
             status_rejected_write <= 1'b0;
+            latency_active        <= 1'b0;
+            latency_counter       <= 16'd0;
+            latency_cycles        <= 16'd0;
         end else begin
             if (clear_error_pulse) begin
                 status_rejected_write <= 1'b0;
             end
             if (reject_audio_write) begin
                 status_rejected_write <= 1'b1;
+            end
+
+            if (accept_audio_write) begin
+                latency_active  <= 1'b1;
+                latency_counter <= 16'd0;
+            end else if (latency_active) begin
+                if (core_m_valid && core_m_ready) begin
+                    if (latency_counter == 16'hffff) begin
+                        latency_cycles <= 16'hffff;
+                    end else begin
+                        latency_cycles <= latency_counter + 16'd1;
+                    end
+                    latency_active <= 1'b0;
+                end else if (latency_counter != 16'hffff) begin
+                    latency_counter <= latency_counter + 16'd1;
+                end
             end
 
             case (state)

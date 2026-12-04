@@ -13,7 +13,7 @@
 #define AUDIO_DELAY_OFFSET       0x10u
 #define AUDIO_FEEDBACK_OFFSET    0x14u
 #define AUDIO_VOLUME_OFFSET      0x18u
-#define AUDIO_VERSION_OFFSET     0x1Cu
+#define AUDIO_IP_INFO_OFFSET     0x1Cu
 
 #define AUDIO_MODE_BYPASS        0u
 #define AUDIO_MODE_LOW_PASS      1u
@@ -28,15 +28,15 @@
 #define AUDIO_STATUS_OUT_VALID   0x00000004u
 #define AUDIO_STATUS_REJECTED    0x00000008u
 
-#define AUDIO_EXPECTED_VERSION   0x00010000u
+#define AUDIO_IP_REVISION_MASK   0xFFFF0000u
+#define AUDIO_IP_REVISION_SHIFT  16u
+#define AUDIO_LATENCY_MASK       0x0000FFFFu
+#define AUDIO_EXPECTED_REVISION  0x0002u
 
-#define AUDIO_REG32(offset) \
-  (*(volatile uint32_t *)(AUDIO_BASE_ADDR + (uint32_t)(offset)))
+#define AUDIO_REG32(offset) (*(volatile uint32_t *)(AUDIO_BASE_ADDR + (uint32_t)(offset)))
 
-#define AUDIO_READ32(offset) \
-  (AUDIO_REG32(offset))
+#define AUDIO_READ32(offset) (AUDIO_REG32(offset))
 
-#define AUDIO_WRITE32(offset, value) \
-  do { AUDIO_REG32(offset) = (uint32_t)(value); } while (0)
+#define AUDIO_WRITE32(offset, value) do { AUDIO_REG32(offset) = (uint32_t)(value); } while (0)
 
 #endif

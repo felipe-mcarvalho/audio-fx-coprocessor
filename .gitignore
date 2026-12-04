@@ -23,6 +23,8 @@ deliverables_dft/
 *.bin
 *.hex
 obj/
+build/
+**/build/
 
 # Editores e sistema
 .vscode/

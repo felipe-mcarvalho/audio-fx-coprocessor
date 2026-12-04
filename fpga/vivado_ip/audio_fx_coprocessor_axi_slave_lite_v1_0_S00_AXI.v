@@ -33,6 +33,7 @@
 		input wire status_output_valid,
 		input wire status_rejected_write,
 		input wire signed [15:0] audio_out_data,
+		input wire [15:0] latency_cycles,
 
 
 
@@ -355,7 +356,7 @@
 	    3'h4: read_data_mux = {16'd0, slv_reg4[15:0]};
 	    3'h5: read_data_mux = {24'd0, slv_reg5[7:0]};
 	    3'h6: read_data_mux = {23'd0, slv_reg6[8:0]};
-	    3'h7: read_data_mux = 32'h0001_0000;
+	    3'h7: read_data_mux = {16'h0002, latency_cycles};
 	    default: read_data_mux = 32'd0;
 	  endcase
 	end

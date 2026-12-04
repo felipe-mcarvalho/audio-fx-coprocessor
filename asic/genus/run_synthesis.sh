@@ -28,7 +28,7 @@ cd "${BACKEND_DIR}/synthesis/work"
 
 echo "PROJECT_DIR=${PROJECT_DIR}"
 echo "TECH_DIR=${TECH_DIR}"
-echo "Iniciando sintese baseline sem DFT..."
+echo "Iniciando sintese sem DFT..."
 
 genus \
     -abort_on_error \

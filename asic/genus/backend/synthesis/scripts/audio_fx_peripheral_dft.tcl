@@ -71,7 +71,7 @@ define_shift_enable -name SE -active high -create_port SE
 set_db syn_generic_effort medium
 syn_generic ${HDL_NAME}
 
-# localizar e proteger a memoria antes do mapeamento para celulas.
+# Localizar e proteger a memoria antes do mapeamento para celulas.
 set memory_registers [get_db insts memory/memory_reg*]
 set memory_register_count [llength $memory_registers]
 puts "MEMORY_REGISTERS_FOUND=${memory_register_count}"
@@ -129,7 +129,7 @@ if {[catch {write_scandef > ${DEV_DFT_DIR}/${HDL_NAME}_dft.scandef} scandef_resu
 }
 
 puts "DFT INSERTION COMPLETED"
-puts "DFT_FLOW_REVISION=R2_MEMORY_EXCLUDED_BEFORE_MAP"
+puts "DFT_FLOW=MEMORY_EXCLUDED_BEFORE_MAP"
 puts "MEMORY_SCAN_POLICY=EXCLUDED_4096_REGISTERS"
 puts "SCAN_CHAIN_TARGET=1"
 puts "REPORTS=${RPT_DFT_DIR}"

@@ -1,4 +1,4 @@
-# Sintese baseline do audio_fx_peripheral, sem insercao DFT.
+# Sintese do audio_fx_peripheral sem insercao DFT.
 
 set PROJECT_DIR $env(PROJECT_DIR)
 set TECH_DIR $env(TECH_DIR)

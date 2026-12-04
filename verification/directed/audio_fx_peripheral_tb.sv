@@ -25,14 +25,48 @@ module audio_fx_peripheral_tb;
     logic               status_output_valid;
     logic               status_rejected_write;
     logic signed [15:0] audio_out_data;
+    logic [15:0]        latency_cycles;
 
     integer passed;
+    integer tb_cycle_index;
+    integer tb_accept_cycle;
+    integer tb_expected_latency;
+    bit     tb_latency_pending;
 
     audio_fx_peripheral #(
         .MAX_DELAY_SAMPLES(MAX_DELAY_SAMPLES)
     ) dut (.*);
 
     always #5ns clk = ~clk;
+
+    always @(posedge clk) begin
+        if (!rst_n) begin
+            tb_cycle_index     = 0;
+            tb_accept_cycle    = 0;
+            tb_latency_pending = 1'b0;
+        end else begin
+            tb_cycle_index = tb_cycle_index + 1;
+
+            if (dut.accept_audio_write) begin
+                tb_accept_cycle    = tb_cycle_index;
+                tb_latency_pending = 1'b1;
+            end
+
+            if (dut.core_m_valid && dut.core_m_ready) begin
+                if (!tb_latency_pending) begin
+                    $fatal(1, "PERIPHERAL conclusao sem medicao pendente");
+                end
+                tb_expected_latency = tb_cycle_index - tb_accept_cycle;
+                #1ps;
+                if (latency_cycles !== tb_expected_latency[15:0]) begin
+                    $fatal(1,
+                        "PERIPHERAL latencia interna=%0d testbench=%0d",
+                        latency_cycles, tb_expected_latency);
+                end
+                tb_latency_pending = 1'b0;
+            end
+        end
+    end
 
     task automatic record_pass(input string label_text);
         begin
@@ -145,6 +179,61 @@ module audio_fx_peripheral_tb;
 
             if (!received) begin
                 $fatal(1, "PERIPHERAL timeout esperando saida");
+            end
+        end
+    endtask
+
+    task automatic test_latency_counter;
+        integer latency;
+        logic [15:0] completed_latency;
+        begin
+            reset_dut();
+            if (latency_cycles !== 16'd0 ||
+                dut.latency_active !== 1'b0 ||
+                dut.latency_counter !== 16'd0) begin
+                $fatal(1, "PERIPHERAL contador de latencia incorreto no reset");
+            end
+            record_pass("contador de latencia no reset");
+
+            set_config(FX_MODE_BYPASS, 0, 0, 256);
+            pulse_audio_write(777, 1'b1);
+            if (dut.latency_active !== 1'b1 ||
+                dut.latency_counter !== 16'd0) begin
+                $fatal(1, "PERIPHERAL contador nao iniciou na aceitacao");
+            end
+            @(posedge clk);
+            #1ps;
+            if (dut.latency_active !== 1'b1 ||
+                dut.latency_counter !== 16'd1) begin
+                $fatal(1, "PERIPHERAL contador nao incrementou");
+            end
+            record_pass("contador incrementa durante processamento");
+
+            wait_and_check_output(777, latency);
+            completed_latency = latency_cycles;
+            repeat (4) begin
+                @(posedge clk);
+                #1ps;
+                if (latency_cycles !== completed_latency ||
+                    dut.latency_active !== 1'b0) begin
+                    $fatal(1, "PERIPHERAL latencia mudou durante retencao");
+                end
+            end
+            record_pass("latencia concluida permanece estavel");
+
+            pulse_audio_write(888, 1'b1);
+            if (!status_rejected_write ||
+                latency_cycles !== completed_latency ||
+                dut.latency_active !== 1'b0) begin
+                $fatal(1, "PERIPHERAL escrita recusada alterou a latencia");
+            end
+            record_pass("escrita recusada nao altera latencia");
+
+            pulse_output_read();
+            @(posedge clk);
+            #1ps;
+            if (latency_cycles !== completed_latency) begin
+                $fatal(1, "PERIPHERAL leitura apagou a ultima latencia");
             end
         end
     endtask
@@ -313,6 +402,7 @@ module audio_fx_peripheral_tb;
         test_reject_while_busy();
         test_reject_while_output_pending();
         test_strobe_and_sticky_error();
+        test_latency_counter();
 
         reset_dut();
         send_expect_consume(1000, FX_MODE_BYPASS, 2, 8'h80, 256,

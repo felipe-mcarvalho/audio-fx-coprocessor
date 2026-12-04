@@ -45,6 +45,7 @@ module audio_fx_coprocessor_axi #
     wire status_output_valid;
     wire status_rejected_write;
     wire signed [15:0] audio_out_data;
+    wire [15:0] latency_cycles;
 
     audio_fx_coprocessor_axi_slave_lite_v1_0_S00_AXI #(
         .C_S_AXI_DATA_WIDTH(C_S00_AXI_DATA_WIDTH),
@@ -64,6 +65,7 @@ module audio_fx_coprocessor_axi #
         .status_output_valid(status_output_valid),
         .status_rejected_write(status_rejected_write),
         .audio_out_data(audio_out_data),
+        .latency_cycles(latency_cycles),
         .S_AXI_ACLK(s00_axi_aclk),
         .S_AXI_ARESETN(s00_axi_aresetn),
         .S_AXI_AWADDR(s00_axi_awaddr),
@@ -105,7 +107,8 @@ module audio_fx_coprocessor_axi #
         .status_busy(status_busy),
         .status_output_valid(status_output_valid),
         .status_rejected_write(status_rejected_write),
-        .audio_out_data(audio_out_data)
+        .audio_out_data(audio_out_data),
+        .latency_cycles(latency_cycles)
     );
 
 endmodule

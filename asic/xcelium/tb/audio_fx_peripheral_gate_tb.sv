@@ -24,10 +24,10 @@ module audio_fx_peripheral_gate_tb;
     logic               status_output_valid;
     logic               status_rejected_write;
     logic signed [15:0] audio_out_data;
+    logic [15:0]        latency_cycles;
 
     integer passed;
 
-    // A netlist foi sintetizada com MAX_DELAY_SAMPLES=256
     audio_fx_peripheral dut (.*);
 
     always #5ns clk = ~clk;
@@ -147,6 +147,50 @@ module audio_fx_peripheral_gate_tb;
         end
     endtask
 
+    task automatic test_latency_counter;
+        integer latency;
+        logic [15:0] completed_latency;
+        begin
+            reset_dut();
+            if (latency_cycles !== 16'd0) begin
+                $fatal(1, "PERIPHERAL contador de latencia incorreto no reset");
+            end
+            record_pass("contador de latencia no reset");
+
+            set_config(FX_MODE_BYPASS, 0, 0, 256);
+            pulse_audio_write(777, 1'b1);
+            wait_and_check_output(777, latency);
+            completed_latency = latency_cycles;
+            if (completed_latency === 16'd0) begin
+                $fatal(1, "PERIPHERAL nao publicou latencia concluida");
+            end
+            record_pass("latencia concluida publicada");
+
+            repeat (4) begin
+                @(posedge clk);
+                #1ps;
+                if (latency_cycles !== completed_latency) begin
+                    $fatal(1, "PERIPHERAL latencia mudou durante retencao");
+                end
+            end
+            record_pass("latencia concluida permanece estavel");
+
+            pulse_audio_write(888, 1'b1);
+            if (!status_rejected_write ||
+                latency_cycles !== completed_latency) begin
+                $fatal(1, "PERIPHERAL escrita recusada alterou a latencia");
+            end
+            record_pass("escrita recusada nao altera latencia");
+
+            pulse_output_read();
+            @(posedge clk);
+            #1ps;
+            if (latency_cycles !== completed_latency) begin
+                $fatal(1, "PERIPHERAL leitura apagou a ultima latencia");
+            end
+        end
+    endtask
+
     task automatic check_no_output(input integer cycles);
         integer index;
         begin
@@ -199,7 +243,8 @@ module audio_fx_peripheral_gate_tb;
             set_config(FX_MODE_BYPASS, 0, 0, 256);
             pulse_audio_write(1000, 1'b1);
 
-            // Modifica a configuracao externa antes da conclusao. A transacao ja aceita deve continuar usando os valores capturados.
+            // Modifica a configuracao externa antes da conclusao. A transacao
+            // ja aceita deve continuar usando os valores capturados.
             set_config(FX_MODE_HARD_CLIP, 7, 8'hff, 128);
             wait_and_check_output(1000, latency);
             held_value = audio_out_data;
@@ -294,9 +339,9 @@ module audio_fx_peripheral_gate_tb;
             @(posedge clk);
             #1ps;
             if (status_rejected_write) begin
-                $fatal(1, "PERIPHERAL nao limpou erro sticky");
+                $fatal(1, "PERIPHERAL nao limpou erro");
             end
-            record_pass("limpeza do erro sticky");
+            record_pass("limpeza do erro");
         end
     endtask
 
@@ -310,6 +355,7 @@ module audio_fx_peripheral_gate_tb;
         test_reject_while_busy();
         test_reject_while_output_pending();
         test_strobe_and_sticky_error();
+        test_latency_counter();
 
         reset_dut();
         send_expect_consume(1000, FX_MODE_BYPASS, 2, 8'h80, 256,
