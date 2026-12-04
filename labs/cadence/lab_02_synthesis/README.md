@@ -1,18 +1,22 @@
-# Lab 02 - Sintese
+# Lab 02 - Síntese
 
-Sintetiza o periferico a 50 MHz sem inserir scan.
+Sintetiza o periférico a 50 MHz, sem DFT.
+
+## Comando
 
 ```bash
 bash labs/cadence/lab_02_synthesis/run.sh
 ```
 
-Os relatorios de area, timing, QoR, gates e potencia ficam em:
+## Saídas
+
+Relatórios de área, timing, QoR, gates e potência:
 
 ```text
 asic/genus/backend/synthesis/reports/
 ```
 
-A netlist, o SDC e o SDF ficam em:
+Netlist, SDC e SDF:
 
 ```text
 asic/genus/backend/synthesis/deliverables/

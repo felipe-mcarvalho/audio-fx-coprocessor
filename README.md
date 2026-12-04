@@ -7,55 +7,37 @@ AXI4-Lite.
 
 ```text
 rtl/            núcleo e periférico
-verification/   UVM do núcleo e teste dirigido do periférico
-firmware/       validação funcional e benchmark
+verification/   UVM e testes dirigidos
+firmware/       teste funcional e benchmark
 fpga/           wrapper AXI4-Lite e constraints
-asic/           scripts de síntese, pós-síntese e DFT
-labs/           sequência reproduzível dos laboratórios Cadence
-docs/           entregáveis públicos selecionados
+asic/           scripts do Genus e Xcelium
+labs/           laboratórios Cadence
+docs/           apresentação e relatório
 ```
 
-Os testes com Xcelium e Genus dependem do ambiente Cadence e da biblioteca
-GPDK045. O firmware depende do NEORV32 e de uma toolchain RISC-V.
+## Requisitos
 
-O código não inclui o projeto completo do Vivado, netlists geradas, bitstream,
-executáveis ou evidências privadas.
+- Cadence Genus e Xcelium;
+- biblioteca GPDK045;
+- NEORV32 e toolchain RISC-V para os firmwares.
 
-## Execução
+## Verificação RTL
 
-No ambiente Cadence:
+```bash
+bash verification/uvm/run_xcelium.sh all
+bash verification/directed/run_xcelium.sh
+```
+
+## Laboratórios Cadence
 
 ```bash
 bash labs/cadence/run_all.sh
 ```
 
-Os laboratórios também podem ser executados separadamente. O arquivo
-[`labs/cadence/README.md`](labs/cadence/README.md) relaciona cada etapa aos
-relatórios usados para área, timing, potência e DFT.
+Os comandos individuais e os relatórios gerados estão em
+[`labs/cadence/README.md`](labs/cadence/README.md).
 
-Os comandos canônicos chamados pelos laboratórios são:
-
-```bash
-cd verification/uvm
-./run_xcelium.sh all
-
-cd ../directed
-./run_xcelium.sh
-
-cd ../../asic/genus
-./run_elaboration.sh
-./run_synthesis.sh
-./run_dft.sh
-
-cd ../xcelium
-./run_post_synth.sh
-./run_post_dft.sh functional
-```
-
-Os dois últimos comandos usam as netlists produzidas pelos scripts do Genus.
-O fluxo pós-DFT público verifica somente o modo funcional com `SE=0`. 
-
-Para compilar um firmware, informe a instalação do NEORV32:
+## Firmware
 
 ```bash
 cd firmware/hardware_test
@@ -64,5 +46,10 @@ make NEORV32_HOME=/caminho/para/neorv32
 cd ../audio_fx_benchmark
 make NEORV32_HOME=/caminho/para/neorv32
 ```
+
+## Documentos
+
+- [Apresentação](docs/Audio_FX_Final_02_12_2026.pptx)
+- [Relatório](docs/Relatório_Final.pdf)
 
 

@@ -1,18 +1,14 @@
-# Laboratorios Cadence
+# Laboratórios Cadence
 
-Estes laboratorios reproduzem as coletas feitas com Genus e Xcelium para o
-`audio_fx_peripheral`. Todos usam o RTL da pasta `rtl/`.
+Fluxo do `audio_fx_peripheral` no Genus e no Xcelium.
 
 ## Ambiente
 
-- Cadence Genus e Xcelium disponiveis no terminal;
-- biblioteca GPDK045 em `/pdk/gpdk045`, ou indicada pela variavel `TECH_DIR`;
-- comando `load_ci` executado quando exigido pelo laboratorio remoto.
+- Genus e Xcelium disponíveis no terminal;
+- GPDK045 em `/pdk/gpdk045` ou na variável `TECH_DIR`;
+- `load_ci` carregado no laboratório remoto.
 
-Os arquivos gerados ficam em `asic/genus/backend/synthesis` e
-`asic/xcelium/results`. Esses diretorios nao fazem parte do controle de versao.
-
-## Ordem de execucao
+## Execução
 
 | Laboratorio | Execucao | Saidas principais |
 |---|---|---|
@@ -22,32 +18,29 @@ Os arquivos gerados ficam em `asic/genus/backend/synthesis` e
 | 04 - DFT | `bash labs/cadence/lab_04_dft/run.sh` | regras DFT, cadeia de scan, area e timing |
 | 05 - Pos-DFT | `bash labs/cadence/lab_05_post_dft/run.sh` | simulacao funcional da netlist DFT com `SE=0` |
 
-Para executar a sequencia completa:
+Sequência completa:
 
 ```bash
 bash labs/cadence/run_all.sh
 ```
 
-As simulacoes dos Labs 03 e 05 sao funcionais e nao anotam SDF. O teste de
-deslocamento da cadeia com `SE=1` nao faz parte do fluxo validado.
+Os Labs 03 e 05 são zero-delay. O Lab 05 usa `SE=0` e não executa shift.
 
 ## Relatorios de sintese
 
-Depois do Lab 02, os arquivos ficam em
-`asic/genus/backend/synthesis/reports/`:
+Diretório: `asic/genus/backend/synthesis/reports/`
 
 - `audio_fx_peripheral_area.rpt`: area hierarquica e total;
 - `audio_fx_peripheral_timing.rpt`: caminhos e slack;
 - `audio_fx_peripheral_qor.rpt`: resumo de timing, instancias e area;
 - `audio_fx_peripheral_gates.rpt`: celulas mapeadas;
-- `audio_fx_peripheral_power.rpt`: estimativa de potencia sem arquivo de atividade;
+- `audio_fx_peripheral_power.rpt`: estimativa sem arquivo de atividade;
 - `audio_fx_peripheral_design_rules.rpt`: regras de projeto;
 - `audio_fx_peripheral_timing_lint.rpt`: verificacao das constraints.
 
 ## Relatorios de DFT
 
-Depois do Lab 04, os arquivos ficam em
-`asic/genus/backend/synthesis/reports_dft/`:
+Diretório: `asic/genus/backend/synthesis/reports_dft/`
 
 - `audio_fx_peripheral_scan_chains.rpt`: quantidade e comprimento das cadeias;
 - `audio_fx_peripheral_check_dft_rules_before.rpt`: regras antes da conversao;
@@ -57,5 +50,4 @@ Depois do Lab 04, os arquivos ficam em
 - `audio_fx_peripheral_qor_dft.rpt`: resumo da netlist com DFT;
 - `audio_fx_peripheral_gates_dft.rpt`: celulas da netlist com DFT.
 
-A comparacao de area antes e depois do DFT deve usar os Labs 02 e 04, que
-empregam o mesmo RTL, biblioteca e periodo de clock.
+Os Labs 02 e 04 usam o mesmo RTL, biblioteca e período de 20 ns.

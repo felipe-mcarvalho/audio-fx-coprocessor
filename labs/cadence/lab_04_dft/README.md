@@ -1,19 +1,23 @@
-# Lab 04 - Insercao de DFT
+# Lab 04 - Inserção de DFT
 
-Insere uma cadeia `muxed_scan` na logica elegivel. Os 4096 registradores da
-memoria de delay permanecem fora da cadeia.
+Insere uma cadeia `muxed_scan`. Os 4096 registradores da memória de delay ficam
+fora da cadeia.
+
+## Comando
 
 ```bash
 bash labs/cadence/lab_04_dft/run.sh
 ```
 
-Os relatorios de regras DFT, cadeia, area, timing, QoR e gates ficam em:
+## Saídas
+
+Regras DFT, cadeia, área, timing, QoR e gates:
 
 ```text
 asic/genus/backend/synthesis/reports_dft/
 ```
 
-A netlist, o SDC, o SDF e o SCANDEF ficam em:
+Netlist, SDC, SDF e SCANDEF:
 
 ```text
 asic/genus/backend/synthesis/deliverables_dft/

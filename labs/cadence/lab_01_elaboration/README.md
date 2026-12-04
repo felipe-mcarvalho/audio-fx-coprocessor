@@ -1,17 +1,18 @@
-# Lab 01 - Elaboracao
+# Lab 01 - Elaboração
 
-Le o RTL, elabora `audio_fx_peripheral` e verifica referencias e bibliotecas.
+Lê e elabora o `audio_fx_peripheral`.
+
+## Comando
 
 ```bash
 bash labs/cadence/lab_01_elaboration/run.sh
 ```
 
-Saidas:
+## Saídas
 
 ```text
 asic/genus/backend/synthesis/reports_elaboration/audio_fx_peripheral_check_design.rpt
 asic/genus/backend/synthesis/reports_elaboration/audio_fx_peripheral_check_library.rpt
 ```
 
-O laboratorio termina quando o log mostra `GENUS ELABORATION COMPLETED` e o
-relatorio de projeto nao apresenta referencias nao resolvidas.
+O log deve mostrar `GENUS ELABORATION COMPLETED`.
