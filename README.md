@@ -11,6 +11,7 @@ verification/   UVM do núcleo e teste dirigido do periférico
 firmware/       validação funcional e benchmark
 fpga/           wrapper AXI4-Lite e constraints
 asic/           scripts de síntese, pós-síntese e DFT
+labs/           sequência reproduzível dos laboratórios Cadence
 docs/           entregáveis públicos selecionados
 ```
 
@@ -25,6 +26,16 @@ executáveis ou evidências privadas.
 No ambiente Cadence:
 
 ```bash
+bash labs/cadence/run_all.sh
+```
+
+Os laboratórios também podem ser executados separadamente. O arquivo
+[`labs/cadence/README.md`](labs/cadence/README.md) relaciona cada etapa aos
+relatórios usados para área, timing, potência e DFT.
+
+Os comandos canônicos chamados pelos laboratórios são:
+
+```bash
 cd verification/uvm
 ./run_xcelium.sh all
 
@@ -32,6 +43,7 @@ cd ../directed
 ./run_xcelium.sh
 
 cd ../../asic/genus
+./run_elaboration.sh
 ./run_synthesis.sh
 ./run_dft.sh
 

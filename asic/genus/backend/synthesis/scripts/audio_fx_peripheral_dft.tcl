@@ -1,4 +1,4 @@
-# DFT do audio_fx_peripheral com a memoria excluida da cadeia de scan.
+# Insercao de scan no audio_fx_peripheral.
 
 set PROJECT_DIR $env(PROJECT_DIR)
 set TECH_DIR $env(TECH_DIR)
@@ -71,7 +71,7 @@ define_shift_enable -name SE -active high -create_port SE
 set_db syn_generic_effort medium
 syn_generic ${HDL_NAME}
 
-# Localizar e proteger a memoria antes do mapeamento para celulas.
+# Registros da memoria de delay.
 set memory_registers [get_db insts memory/memory_reg*]
 set memory_register_count [llength $memory_registers]
 puts "MEMORY_REGISTERS_FOUND=${memory_register_count}"
@@ -80,12 +80,11 @@ if {$memory_register_count != 4096} {
     error "Esperados 4096 registradores de memoria; encontrados ${memory_register_count}. DFT interrompido antes de convert_to_scan."
 }
 
-# SRAM nao deve ser tratada como uma grande cadeia de scan convencional.
+# A memoria de delay fica fora da cadeia.
 set_db $memory_registers .dft_dont_scan true
 puts "MEMORY_REGISTERS_EXCLUDED_FROM_SCAN=${memory_register_count}"
 
-# Evita escolher uma celula scan para elementos que nao pertencem ao DFT.
-# Se a versao do Genus nao reconhecer o atributo, o fluxo deve parar.
+# Usa celulas comuns nos elementos fora da cadeia.
 if {[catch {set_db use_scan_seqs_for_non_dft false} non_dft_result]} {
     error "Nao foi possivel desabilitar scan cells para elementos non-DFT: ${non_dft_result}"
 }

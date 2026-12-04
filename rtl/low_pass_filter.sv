@@ -36,7 +36,7 @@ module low_pass_filter #(
         end
     end
 
-    // Registrador pode substituir a saida no mesmociclo em que o consumidor aceita o valor anterior.
+    // O registrador pode substituir a saida no mesmo ciclo em que o consumidor aceita o valor anterior.
     always_comb begin
         ready_in = rst_n && (!valid_out || ready_out);
     end

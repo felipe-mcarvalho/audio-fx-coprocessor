@@ -1,7 +1,7 @@
 set sdc_version 1.5
 current_design ${HDL_NAME}
 
-# Clock de referencia: 50 MHz, igual ao validado na FPGA.
+# Clock de 50 MHz.
 create_clock -name ${MAIN_CLOCK_NAME} -period $period_clk [get_ports ${MAIN_CLOCK_NAME}]
 set_clock_uncertainty ${clk_uncertainty} [get_clocks ${MAIN_CLOCK_NAME}]
 set_clock_latency ${clk_latency} [get_clocks ${MAIN_CLOCK_NAME}]

@@ -125,8 +125,7 @@ int main(void) {
   neorv32_rte_setup();
   neorv32_uart0_setup(UART_BAUD_RATE, 0);
 
-  neorv32_uart0_puts("\n[AUDIO FX AXI] BUILD R2 V2 2026-12-01\n");
-  neorv32_uart0_puts("UART baseline preserved at 19200 baud.\n");
+  neorv32_uart0_puts("\n=== AUDIO FX HARDWARE TEST ===\n");
   neorv32_uart0_printf("Peripheral base: 0x%x\n", AUDIO_BASE_ADDR);
 
   clock_hz = neorv32_sysinfo_get_clk();

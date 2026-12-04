@@ -14,7 +14,7 @@ set WORST_LIB_OPERATING_CONDITION PVT_0P9V_125C
 # 20 ns = 50 MHz.
 set period_clk 20.0
 
-# Hipoteses herdadas do exemplo do cidigital
+# Restricoes de interface e ambiente.
 set clk_uncertainty 0.25
 set clk_latency 0.35
 set in_delay 1.0
